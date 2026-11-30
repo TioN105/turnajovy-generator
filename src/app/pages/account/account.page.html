@@ -48,4 +48,11 @@
     <ion-icon slot="start" name="play-outline"></ion-icon>
     Vygenerovat turnaj
   </ion-button>
+
+  @if (tournamentService.matches().length > 0) {
+  <ion-button expand="block" fill="outline" color="danger" class="ion-margin-top" (click)="clearMatches()">
+    <ion-icon slot="start" name="refresh-outline"></ion-icon>
+    Vymazat rozehraný turnaj
+  </ion-button>
+  }
 </ion-content>

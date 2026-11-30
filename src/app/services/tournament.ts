@@ -19,12 +19,23 @@ export interface PlayerStats {
   points: number;
 }
 
+interface StoredTournamentState {
+  players: string[];
+  matches: SimpleMatch[];
+}
+
+const STORAGE_KEY = 'turnajovy_generator_state';
+
 @Injectable({
   providedIn: 'root',
 })
 export class TournamentService {
   public players = signal<string[]>(['Petr', 'Karel', 'Honza']);
   public matches = signal<SimpleMatch[]>([]);
+
+  constructor() {
+    this.loadState();
+  }
 
   public readonly leaderboard = computed<PlayerStats[]>(() => {
     const statsMap = new Map<string, PlayerStats>();
@@ -107,9 +118,43 @@ export class TournamentService {
     }
 
     this.matches.set(generated);
+    this.saveState();
   }
 
   public setMatchScore(matchId: number, score1: number, score2: number): void {
     this.matches.update((current) => current.map((m) => (m.id === matchId ? { ...m, score1, score2 } : m)));
+    this.saveState();
+  }
+
+  public resetTournament(): void {
+    this.matches.set([]);
+    this.saveState();
+  }
+
+  private saveState(): void {
+    const state: StoredTournamentState = {
+      players: this.players(),
+      matches: this.matches(),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  private loadState(): void {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as StoredTournamentState;
+      if (Array.isArray(parsed.players)) {
+        this.players.set(parsed.players);
+      }
+      if (Array.isArray(parsed.matches)) {
+        this.matches.set(parsed.matches);
+      }
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    }
   }
 }

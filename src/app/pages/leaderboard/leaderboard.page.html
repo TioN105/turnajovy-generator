@@ -1,13 +1,33 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>leaderboard</ion-title>
+    <ion-title>Tabulka</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">leaderboard</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  @if (tournamentService.matches().length > 0) {
+  <ion-list>
+    @for (player of tournamentService.leaderboard(); track player.name; let i = $index) {
+    <ion-item>
+      <ion-badge slot="start" [color]="i === 0 ? 'warning' : i === 1 ? 'medium' : i === 2 ? 'tertiary' : 'light'">
+        {{ i + 1 }}.
+      </ion-badge>
+
+      <ion-label>
+        <h2>{{ player.name }}</h2>
+        <p>
+          Z: {{ player.played }} | V: {{ player.wins }} | R: {{ player.draws }} | P: {{ player.losses }} | Skóre: {{
+          player.scoreFor }}:{{ player.scoreAgainst }}
+        </p>
+      </ion-label>
+
+      <ion-badge slot="end" color="primary">{{ player.points }} b.</ion-badge>
+    </ion-item>
+    }
+  </ion-list>
+  } @else {
+  <ion-item>
+    <ion-label color="medium"> Zatím není vytvořený žádný turnaj. Založ ho v záložce Účet. </ion-label>
+  </ion-item>
+  }
 </ion-content>

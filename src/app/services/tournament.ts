@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
 export interface SimpleMatch {
   id: number;
@@ -8,24 +8,98 @@ export interface SimpleMatch {
   score2: number | null;
 }
 
+export interface PlayerStats {
+  name: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  scoreFor: number;
+  scoreAgainst: number;
+  points: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class TournamentService {
-  public players: string[] = ['Petr', 'Karel', 'Honza'];
+  public players = signal<string[]>(['Petr', 'Karel', 'Honza']);
   public matches = signal<SimpleMatch[]>([]);
 
+  public readonly leaderboard = computed<PlayerStats[]>(() => {
+    const statsMap = new Map<string, PlayerStats>();
+
+    for (const name of this.players()) {
+      statsMap.set(name, {
+        name,
+        played: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        scoreFor: 0,
+        scoreAgainst: 0,
+        points: 0,
+      });
+    }
+
+    for (const match of this.matches()) {
+      if (match.score1 === null || match.score2 === null) {
+        continue;
+      }
+
+      const p1 = statsMap.get(match.player1);
+      const p2 = statsMap.get(match.player2);
+      if (!p1 || !p2) {
+        continue;
+      }
+
+      p1.played++;
+      p2.played++;
+      p1.scoreFor += match.score1;
+      p1.scoreAgainst += match.score2;
+      p2.scoreFor += match.score2;
+      p2.scoreAgainst += match.score1;
+
+      if (match.score1 > match.score2) {
+        p1.wins++;
+        p1.points += 3;
+        p2.losses++;
+      } else if (match.score2 > match.score1) {
+        p2.wins++;
+        p2.points += 3;
+        p1.losses++;
+      } else {
+        p1.draws++;
+        p2.draws++;
+        p1.points += 1;
+        p2.points += 1;
+      }
+    }
+
+    return Array.from(statsMap.values()).sort((a, b) => {
+      if (b.points !== a.points) {
+        return b.points - a.points;
+      }
+      const diffA = a.scoreFor - a.scoreAgainst;
+      const diffB = b.scoreFor - b.scoreAgainst;
+      if (diffB !== diffA) {
+        return diffB - diffA;
+      }
+      return b.scoreFor - a.scoreFor;
+    });
+  });
+
   public generateTournament(playerNames: string[]): void {
-    this.players = [...playerNames];
+    this.players.set([...playerNames]);
     const generated: SimpleMatch[] = [];
     let matchId = 1;
 
-    for (let i = 0; i < this.players.length; i++) {
-      for (let j = i + 1; j < this.players.length; j++) {
+    for (let i = 0; i < playerNames.length; i++) {
+      for (let j = i + 1; j < playerNames.length; j++) {
         generated.push({
           id: matchId++,
-          player1: this.players[i],
-          player2: this.players[j],
+          player1: playerNames[i],
+          player2: playerNames[j],
           score1: null,
           score2: null,
         });

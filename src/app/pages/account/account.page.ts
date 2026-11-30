@@ -47,7 +47,7 @@ export class AccountPage {
   private router = inject(Router);
 
   public newPlayerName = '';
-  public players: string[] = [...this.tournamentService.players];
+  public players: string[] = [...this.tournamentService.players()];
 
   constructor() {
     addIcons({ addOutline, trashOutline, playOutline });

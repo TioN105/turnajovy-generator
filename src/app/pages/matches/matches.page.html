@@ -6,13 +6,26 @@
 
 <ion-content class="ion-padding">
   <ion-list>
-    @for (match of tournamentService.matches; track match.id) {
-    <ion-item>
-      <ion-badge slot="start" color="medium">#{{ match.id }}</ion-badge>
+    @for (match of tournamentService.matches(); track match.id) {
+    <ion-item button (click)="openScoreDialog(match)">
+      <ion-badge slot="start" [color]="match.score1 !== null ? 'success' : 'medium'"> #{{ match.id }} </ion-badge>
+
       <ion-label>
         <h2>{{ match.player1 }} vs. {{ match.player2 }}</h2>
-        <p>Čeká na odehrání</p>
+        @if (match.score1 !== null && match.score2 !== null) {
+        <p>Výsledek: <strong>{{ match.score1 }} : {{ match.score2 }}</strong></p>
+        } @else {
+        <p>Klikni pro zadání skóre</p>
+        }
       </ion-label>
+
+      <ion-button fill="clear" slot="end">
+        <ion-icon
+          slot="icon-only"
+          [name]="match.score1 !== null ? 'checkmark-circle-outline' : 'create-outline'"
+          [color]="match.score1 !== null ? 'success' : 'primary'"
+        ></ion-icon>
+      </ion-button>
     </ion-item>
     } @empty {
     <ion-item>

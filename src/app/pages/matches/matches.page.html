@@ -1,13 +1,23 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>matches</ion-title>
+    <ion-title>Zápasy</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">matches</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <ion-list>
+    @for (match of tournamentService.matches; track match.id) {
+    <ion-item>
+      <ion-badge slot="start" color="medium">#{{ match.id }}</ion-badge>
+      <ion-label>
+        <h2>{{ match.player1 }} vs. {{ match.player2 }}</h2>
+        <p>Čeká na odehrání</p>
+      </ion-label>
+    </ion-item>
+    } @empty {
+    <ion-item>
+      <ion-label color="medium"> Zatím není vytvořený žádný turnaj. Založ ho v záložce Účet. </ion-label>
+    </ion-item>
+    }
+  </ion-list>
 </ion-content>

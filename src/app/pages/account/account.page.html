@@ -1,13 +1,51 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>account</ion-title>
+    <ion-title>Účet &amp; Turnaj</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">account</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <h2>Hráči v turnaji ({{ players.length }})</h2>
+
+  <ion-grid class="ion-no-padding">
+    <ion-row class="ion-align-items-center">
+      <ion-col size="9">
+        <ion-item>
+          <ion-input
+            label="Jméno hráče"
+            labelPlacement="floating"
+            placeholder="Např. Lukáš"
+            [value]="newPlayerName"
+            (ionInput)="onNameInput($event)"
+            (keyup.enter)="addPlayer()"
+          ></ion-input>
+        </ion-item>
+      </ion-col>
+      <ion-col size="3" class="ion-padding-start">
+        <ion-button expand="block" (click)="addPlayer()">
+          <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-list>
+    @for (player of players; track $index) {
+    <ion-item>
+      <ion-label>{{ $index + 1 }}. {{ player }}</ion-label>
+      <ion-button fill="clear" color="danger" slot="end" (click)="removePlayer($index)">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+    } @empty {
+    <ion-item>
+      <ion-label color="medium">Zatím nejsou přidaní žádní hráči.</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <ion-button expand="block" class="ion-margin-top" [disabled]="players.length < 2" (click)="startTournament()">
+    <ion-icon slot="start" name="play-outline"></ion-icon>
+    Vygenerovat turnaj
+  </ion-button>
 </ion-content>

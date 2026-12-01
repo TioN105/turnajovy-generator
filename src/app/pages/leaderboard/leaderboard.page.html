@@ -25,6 +25,11 @@
     </ion-item>
     }
   </ion-list>
+
+  <ion-button expand="block" class="ion-margin-top" (click)="shareLeaderboard()">
+    <ion-icon slot="start" name="share-social-outline"></ion-icon>
+    Sdílet výsledky
+  </ion-button>
   } @else {
   <ion-item>
     <ion-label color="medium"> Zatím není vytvořený žádný turnaj. Založ ho v záložce Účet. </ion-label>

@@ -1,4 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Preferences } from '@capacitor/preferences';
 
 export interface SimpleMatch {
   id: number;
@@ -34,7 +36,7 @@ export class TournamentService {
   public matches = signal<SimpleMatch[]>([]);
 
   constructor() {
-    this.loadState();
+    void this.loadState();
   }
 
   public readonly leaderboard = computed<PlayerStats[]>(() => {
@@ -118,35 +120,47 @@ export class TournamentService {
     }
 
     this.matches.set(generated);
-    this.saveState();
+    void this.saveState();
+    void this.triggerHaptic(ImpactStyle.Medium);
   }
 
   public setMatchScore(matchId: number, score1: number, score2: number): void {
     this.matches.update((current) => current.map((m) => (m.id === matchId ? { ...m, score1, score2 } : m)));
-    this.saveState();
+    void this.saveState();
+    void this.triggerHaptic(ImpactStyle.Light);
   }
 
   public resetTournament(): void {
     this.matches.set([]);
-    this.saveState();
+    void this.saveState();
   }
 
-  private saveState(): void {
+  public formatLeaderboardText(): string {
+    const rows = this.leaderboard().map(
+      (p, i) => `${i + 1}. ${p.name} — ${p.points} b. (${p.scoreFor}:${p.scoreAgainst}, Z: ${p.played})`,
+    );
+    return `Výsledky turnaje:\n${rows.join('\n')}`;
+  }
+
+  private async saveState(): Promise<void> {
     const state: StoredTournamentState = {
       players: this.players(),
       matches: this.matches(),
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    await Preferences.set({
+      key: STORAGE_KEY,
+      value: JSON.stringify(state),
+    });
   }
 
-  private loadState(): void {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
+  private async loadState(): Promise<void> {
+    const { value } = await Preferences.get({ key: STORAGE_KEY });
+    if (!value) {
       return;
     }
 
     try {
-      const parsed = JSON.parse(raw) as StoredTournamentState;
+      const parsed = JSON.parse(value) as StoredTournamentState;
       if (Array.isArray(parsed.players)) {
         this.players.set(parsed.players);
       }
@@ -154,7 +168,15 @@ export class TournamentService {
         this.matches.set(parsed.matches);
       }
     } catch {
-      localStorage.removeItem(STORAGE_KEY);
+      await Preferences.remove({ key: STORAGE_KEY });
+    }
+  }
+
+  private async triggerHaptic(style: ImpactStyle): Promise<void> {
+    try {
+      await Haptics.impact({ style });
+    } catch {
+      // V desktopovém prohlížeči bez podpory vibrací ignorujeme
     }
   }
 }
